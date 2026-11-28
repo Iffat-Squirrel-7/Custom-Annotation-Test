@@ -1,0 +1,14 @@
+Student ID: IT-24035
+CampusBoot - Part E: Reflection Questions
+
+1. What would happen to your framework if you forgot @Retention(RetentionPolicy.RUNTIME)? Why?
+
+Without RUNTIME retention the annotation gets the default policy, CLASS, so it is written into the .class file but the JVM discards it when the class is loaded. At runtime isAnnotationPresent() returns false and getAnnotation() returns null. The code would still compile, but the framework would silently skip every class, inject no values, report no violations and return 404 for every route.
+
+2. Map each CampusBoot annotation to its Spring Boot equivalent and name one thing real Spring does that your mini-framework does not.
+
+@Component maps to Spring's @Component (or @Service/@Controller), @Value maps to @Value("${key}"), @Range maps to Bean Validation's @Min/@Max (or Hibernate Validator's @Range), and @Route maps to @GetMapping/@RequestMapping. Real Spring also performs dependency injection between beans (@Autowired or constructor injection) and scans the classpath automatically, while CampusBoot only creates independent objects from the classes we list by hand. Spring also runs a real HTTP server, supports request parameters, bean scopes, lifecycle callbacks and AOP proxies.
+
+3. Why is setAccessible(true) both powerful and risky?
+
+It lets reflection read and write private fields and call private methods, which is what makes injecting and validating private fields possible without setters. The risk is that it breaks encapsulation: it can bypass invariants, change supposedly immutable state and expose sensitive data. It also couples code to private implementation details that may change, and on Java 9+ the module system can block it with an InaccessibleObjectException.
